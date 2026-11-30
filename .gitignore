@@ -1,0 +1,46 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+dist-electron/
+out/
+release/
+*.tsbuildinfo
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# 运行时数据与日志
+logs/
+*.log
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# 编辑器与系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 测试产物
+coverage/
+test-results/
+playwright-report/
+
+# 本地 Agent 记忆与临时文件
+.workbuddy/
+.tmp/
+
+# Office 临时文件
+~$*
