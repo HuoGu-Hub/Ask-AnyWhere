@@ -40,6 +40,7 @@ playwright-report/
 
 # 本地 Agent 记忆与临时文件
 .workbuddy/
+.archify/
 .tmp/
 
 # Office 临时文件
