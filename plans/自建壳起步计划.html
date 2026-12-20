@@ -64,19 +64,19 @@
 <table>
   <thead><tr><th>步骤</th><th>做什么</th><th>判据</th><th>预计</th></tr></thead>
   <tbody>
-    <tr><td>S0 探针</td><td>Electron 壳拉起 <code>dsh web</code>，读到带 token 的地址并载入窗口</td><td>看到官方 Web UI 且能对话</td><td>1 天</td></tr>
-    <tr><td>S0 探针</td><td>给自建 profile 装一个空 bundle</td><td>装包命令成功，插件出现在装配树</td><td>半天</td></tr>
-    <tr><td>S1 骨架</td><td>系统托盘 <code>Tray</code>、全局热键 <code>globalShortcut</code>、剪贴板取词、浮窗</td><td>在 WPS 里选中一段话按 Alt+Q，浮窗弹出并显示选中文本</td><td>2 天</td></tr>
-    <tr><td>S2 真问答</td><td>插件 HTTP 路由，建会话，流式回浮窗</td><td>浮窗里出现模型回答，主窗口能接着追问</td><td>2 天</td></tr>
+    <tr><td>第 1 步 接通</td><td>建 Electron 工程，主进程拉起 <code>dsh web</code>，读到带 token 的地址并载入窗口</td><td>看到官方 Web UI 且能对话</td><td>1 天</td></tr>
+    <tr><td>第 2 步 装插件</td><td>给自建 profile 装一个空 bundle</td><td>装包命令成功，插件出现在装配树</td><td>半天</td></tr>
+    <tr><td>第 3 步 骨架</td><td>系统托盘 <code>Tray</code>、全局热键 <code>globalShortcut</code>、剪贴板取词、浮窗</td><td>在 WPS 里选中一段话按 Alt+Q，浮窗弹出并显示选中文本</td><td>2 天</td></tr>
+    <tr><td>第 4 步 真问答</td><td>插件 HTTP 路由，建会话，流式回浮窗</td><td>浮窗里出现模型回答，主窗口能接着追问</td><td>2 天</td></tr>
   </tbody>
 </table>
-<p>S0 不通过就不往下走，两条退路：改用 SDK 模式，或者把插件包交给官方 Desktop。</p>
+<p>这不是另起的探针阶段，每一步都是壳本身的代码。嵌入官方 Web UI 走不通时，两条退路：改用 SDK 模式，或者把插件包交给官方 Desktop。</p>
 
 <h2>新的里程碑</h2>
 <table>
   <thead><tr><th>阶段</th><th>目标</th></tr></thead>
   <tbody>
-    <tr><td>M0 探针</td><td>壳能启动 dsh web、载入 UI、装插件</td></tr>
+    <tr><td>M0 壳起步</td><td>Electron 工程能启动 dsh web、载入 UI、装自己的 bundle</td></tr>
     <tr><td>M1 竖切片</td><td>托盘、Alt+Q、剪贴板取词、浮窗、真回答</td></tr>
     <tr><td>M2 接入</td><td>插件路由、选区与来源进会话、展开主窗</td></tr>
     <tr><td>M3 体验</td><td>UIA 主路径、多显示器、固定、剪贴板保护</td></tr>
@@ -97,9 +97,9 @@
 <table>
   <thead><tr><th>风险</th><th>说明</th><th>应对</th></tr></thead>
   <tbody>
-    <tr><td>见答案变晚</td><td>壳的窗口、热键、取词都是新问题，可能一周还没答案</td><td>竖切片限时，S1 的浮窗先显示选中文本就够</td></tr>
+    <tr><td>见答案变晚</td><td>壳的窗口、热键、取词都是新问题，可能一周还没答案</td><td>竖切片限时，第 3 步的浮窗先显示选中文本就够</td></tr>
     <tr><td>嵌入接法可能断</td><td>官方 Web UI 的 token、cookie 随版本变</td><td>只依赖启动打印的地址这一条，升级时只改一个适配文件</td></tr>
-    <tr><td>Electron 与 dsh 版本绑定</td><td>Node 版本不够时 dsh 起不来</td><td>锁 Electron 44、dsh 0.2.2-rc.5，升级前先跑探针</td></tr>
+    <tr><td>Electron 与 dsh 版本绑定</td><td>Node 版本不够时 dsh 起不来</td><td>锁 Electron 44、dsh 0.2.2-rc.5，升级前先起一次壳</td></tr>
     <tr><td>拿不到官方 Desktop 的安装体验</td><td>我们只能发自己的安装包</td><td>接受。自建壳本来就是产品形态</td></tr>
   </tbody>
 </table>

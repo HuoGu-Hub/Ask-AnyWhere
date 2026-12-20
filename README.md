@@ -4,7 +4,7 @@
 
 ## 状态
 
-设计阶段。已定路线：跳过官方 Desktop 试跑，直接从自建 Electron 壳起步。下一步是 S0 探针。
+设计阶段。已定路线：跳过官方 Desktop 试跑，直接从自建 Electron 壳起步。下一步是建 Electron 工程，接通 dsh web。
 
 ## 三个场景
 
@@ -37,7 +37,7 @@
 
 | 阶段 | 目标 |
 | --- | --- |
-| M0 | S0 探针：壳能启动 dsh web、载入 UI、装插件 |
+| M0 | 壳起步：Electron 工程能启动 dsh web、载入 UI、装自己的 bundle |
 | M1 | 竖切片：托盘、Alt+Q、剪贴板取词、浮窗、真回答 |
 | M2 | 插件路由、选区与来源进会话、展开主窗 |
 | M3 | UIA 主路径、多显示器、固定、剪贴板保护 |
@@ -47,7 +47,7 @@
 
 ## 开发
 
-技术栈定为 Electron 44 + @deepseek-ai/dsh 0.2.2-rc.5，开始建壳前先做 S0 探针。
+技术栈定为 Electron 44 + @deepseek-ai/dsh 0.2.2-rc.5。
 
 ## 许可
 
