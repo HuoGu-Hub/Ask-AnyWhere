@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自建壳起步计划</title>
+<style>
+  :root { --ink:#16181d; --muted:#5b6270; --line:#e3e6ec; --bg:#fff; --soft:#f6f7f9; --accent:#1f5fa8; --warn:#a8461f; --ok:#1d6b4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:1020px; margin:0 auto; padding:56px 28px 96px; }
+  h1 { font-size:30px; line-height:1.35; margin:0 0 16px; letter-spacing:-.01em; }
+  h2 { font-size:21px; margin:52px 0 14px; padding-top:22px; border-top:1px solid var(--line); letter-spacing:-.01em; }
+  h3 { font-size:16px; margin:26px 0 6px; }
+  p { margin:12px 0; }
+  ul, ol { margin:12px 0; padding-left:22px; }
+  li { margin:6px 0; }
+  code { font:13px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace; background:var(--soft); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { font-weight:600; color:var(--muted); background:var(--soft); font-size:13px; white-space:nowrap; }
+  td:first-child { white-space:nowrap; }
+  .verdict { border-left:3px solid var(--accent); padding:2px 0 2px 16px; margin:18px 0; }
+  .verdict strong { color:var(--accent); }
+  @media (max-width:700px) { main { padding:32px 18px 64px; } td:first-child { white-space:normal; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>自建壳起步计划</h1>
+<p>这份计划修订了 06 的推进顺序：不再先在官方 Desktop 上跑通插件，直接从自建 Electron 壳开始。</p>
+
+<h2>决定</h2>
+<div class="verdict">
+  <p><strong>可以跳过。</strong>原来那一步只是最便宜的学 API 手段，不是产品里程碑。它要验证的东西搬进自建壳里做：用 dsh 的浏览器界面模式启动自己的 profile，把自己的插件包装进去，就是同一个插件实验台。</p>
+</div>
+
+<h2>原来那一步验证了什么，现在怎么办</h2>
+<table>
+  <thead><tr><th>原验证项</th><th>现在的替代</th></tr></thead>
+  <tbody>
+    <tr><td>插件契约能不能跑通</td><td>在自建 profile 上升级插件：<code>dsh plugin --profile &lt;name&gt; add &lt;pkg&gt;</code> 装自己的 bundle，同样的 Host 进程、同样的插件树</td></tr>
+    <tr><td>插件面是否覆盖 S2、S3、记忆</td><td>不变，只是宿主从官方 Desktop 换成 <code>dsh --profile web</code> 这个浏览器界面模式</td></tr>
+    <tr><td>有一个兜底的官方产物</td><td>放弃。插件包保持不依赖壳，将来要装回官方 Desktop 随时可以</td></tr>
+  </tbody>
+</table>
+
+<h2>先钉死四个技术决定</h2>
+
+<h3>1 壳用 Electron 44 以上，不另装 Node</h3>
+<p>本机 dsh 桌面端用的 Electron 44.11.5 自带 Node 24.22.3，满足 dsh 的引擎要求 <code>&gt;=24.9.0</code>。壳里开 <code>ELECTRON_RUN_AS_NODE</code> 这个环境变量，让 Electron 以纯 Node 方式运行，直接拉起 dsh 的 <code>bin.js</code> 入口。官方桌面端也是这么做的，本机已经验证过 <code>--help</code> 能正常输出。</p>
+
+<h3>2 主窗口嵌官方 Web UI</h3>
+<p>用 <code>dsh --profile web --no-open --port 0</code> 起服务。命令行参数里的 <code>--port 0</code> 表示让系统挑一个空闲端口，<code>--no-open</code> 表示不要弹系统浏览器。启动时标准输出会打印一行带 token 的地址，把它载入 Electron 的窗口类 <code>BrowserWindow</code>，token 会自动换成一个签名的 cookie 再重定向。之后聊天、设置、侧栏都在里面。</p>
+
+<h3>3 问答通道走自己插件的 HTTP 路由</h3>
+<p>不要手写 Typert 网关协议。给 Host 写一个小插件，用 Host 的 HTTP 服务对象 <code>ctx.webServer</code> 注册一条普通路由：收选区文本，建或追加一个会话，回流输出。浮窗是我们自己的小页面，调这条路由。这样只有一套 host、一套会话。</p>
+
+<h3>4 取词第一版只做剪贴板兜底</h3>
+<p>先保存原剪贴板，发 Ctrl+C，读文本，再恢复。单线程把链路走通。UIA 直读放第二轮，避免第一周就陷进权限和兼容性。</p>
+
+<h2>第一周：一条竖切片</h2>
+<table>
+  <thead><tr><th>步骤</th><th>做什么</th><th>判据</th><th>预计</th></tr></thead>
+  <tbody>
+    <tr><td>S0 探针</td><td>Electron 壳拉起 <code>dsh web</code>，读到带 token 的地址并载入窗口</td><td>看到官方 Web UI 且能对话</td><td>1 天</td></tr>
+    <tr><td>S0 探针</td><td>给自建 profile 装一个空 bundle</td><td>装包命令成功，插件出现在装配树</td><td>半天</td></tr>
+    <tr><td>S1 骨架</td><td>系统托盘 <code>Tray</code>、全局热键 <code>globalShortcut</code>、剪贴板取词、浮窗</td><td>在 WPS 里选中一段话按 Alt+Q，浮窗弹出并显示选中文本</td><td>2 天</td></tr>
+    <tr><td>S2 真问答</td><td>插件 HTTP 路由，建会话，流式回浮窗</td><td>浮窗里出现模型回答，主窗口能接着追问</td><td>2 天</td></tr>
+  </tbody>
+</table>
+<p>S0 不通过就不往下走，两条退路：改用 SDK 模式，或者把插件包交给官方 Desktop。</p>
+
+<h2>新的里程碑</h2>
+<table>
+  <thead><tr><th>阶段</th><th>目标</th></tr></thead>
+  <tbody>
+    <tr><td>M0 探针</td><td>壳能启动 dsh web、载入 UI、装插件</td></tr>
+    <tr><td>M1 竖切片</td><td>托盘、Alt+Q、剪贴板取词、浮窗、真回答</td></tr>
+    <tr><td>M2 接入</td><td>插件路由、选区与来源进会话、展开主窗</td></tr>
+    <tr><td>M3 体验</td><td>UIA 主路径、多显示器、固定、剪贴板保护</td></tr>
+    <tr><td>M4 记忆</td><td>L1/L2/L3 记忆插件、侧栏面板</td></tr>
+    <tr><td>M5 文档</td><td>文档加载器</td></tr>
+    <tr><td>M6 发行</td><td>打包、签名、自动更新</td></tr>
+  </tbody>
+</table>
+
+<h2>不省的三件事</h2>
+<ol>
+  <li>插件契约的基本验证不省。写一个只有工具的小插件加一个 Client 面板，在自建 profile 上跑通一次；它是后面所有记忆与侧栏功能的地基。</li>
+  <li>会话日志是唯一真相源不省。记忆从 <code>session</code> 会话事件派生，不要另建一份聊天记录。</li>
+  <li>一条退路不省。插件包与壳的目录分开，插件不 import 壳的任何代码，随时可以装回官方 Desktop。</li>
+</ol>
+
+<h2>风险</h2>
+<table>
+  <thead><tr><th>风险</th><th>说明</th><th>应对</th></tr></thead>
+  <tbody>
+    <tr><td>见答案变晚</td><td>壳的窗口、热键、取词都是新问题，可能一周还没答案</td><td>竖切片限时，S1 的浮窗先显示选中文本就够</td></tr>
+    <tr><td>嵌入接法可能断</td><td>官方 Web UI 的 token、cookie 随版本变</td><td>只依赖启动打印的地址这一条，升级时只改一个适配文件</td></tr>
+    <tr><td>Electron 与 dsh 版本绑定</td><td>Node 版本不够时 dsh 起不来</td><td>锁 Electron 44、dsh 0.2.2-rc.5，升级前先跑探针</td></tr>
+    <tr><td>拿不到官方 Desktop 的安装体验</td><td>我们只能发自己的安装包</td><td>接受。自建壳本来就是产品形态</td></tr>
+  </tbody>
+</table>
+
+</main>
+</body>
+</html>
